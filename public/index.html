@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Security Auditor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .grade-A, .grade-A\+ { color: #10B981; }
+    .grade-B, .grade-B\+ { color: #3B82F6; }
+    .grade-C { color: #F59E0B; }
+    .grade-D, .grade-F { color: #EF4444; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen py-10 px-4">
+  <div class="max-w-4xl mx-auto space-y-8">
+    
+    <!-- Header -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-900/60 border border-indigo-700/60 rounded-full text-indigo-300 text-sm font-medium">
+        <span>🛡️ Automated Static & Dependency Audit</span>
+      </div>
+      <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Code Vulnerability Scanner</h1>
+      <p class="text-slate-400 text-base max-w-xl mx-auto">
+        Paste a public repository URL to audit code flaws, outdated packages, and security risks with short, actionable fixes.
+      </p>
+    </div>
+
+    <!-- Scan Input Card -->
+    <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-6 shadow-xl backdrop-blur">
+      <form id="scanForm" class="flex flex-col sm:flex-row gap-3">
+        <input 
+          type="url" 
+          id="repoUrl" 
+          required 
+          placeholder="https://github.com/expressjs/express" 
+          class="flex-1 px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button 
+          type="submit" 
+          id="scanBtn"
+          class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30"
+        >
+          <span>Run Scan</span>
+        </button>
+      </form>
+      <div class="flex flex-wrap gap-2 mt-3 text-xs text-slate-400">
+        <span>Quick Test Repos:</span>
+        <button type="button" class="quick-repo hover:text-indigo-300 underline" data-url="https://github.com/expressjs/express">expressjs/express</button>
+        <span>•</span>
+        <button type="button" class="quick-repo hover:text-indigo-300 underline" data-url="https://github.com/lodash/lodash">lodash/lodash</button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingBox" class="hidden bg-slate-800 border border-slate-700 rounded-xl p-8 text-center space-y-4">
+      <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
+      <h3 class="text-lg font-semibold text-slate-200">Analyzing Repository...</h3>
+      <p class="text-sm text-slate-400" id="loadingStep">Cloning repository & executing security tools...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorBox" class="hidden bg-red-950/50 border border-red-700/60 rounded-xl p-6 text-red-300">
+      <div class="font-bold flex items-center gap-2">⚠️ Scan Error</div>
+      <div id="errorMessage" class="text-sm mt-1"></div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" class="hidden space-y-6">
+      
+      <!-- Top Overview Card -->
+      <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Repository Scanned</div>
+          <div id="resRepoUrl" class="text-lg font-bold text-slate-200 break-all"></div>
+          <div id="resTime" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <div class="text-center">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Security Grade</div>
+            <div id="resGrade" class="text-5xl font-black"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Severity Badges Breakdown -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
+          <div class="text-xs text-red-400 font-bold uppercase">Critical</div>
+          <div id="countCritical" class="text-2xl font-extrabold text-red-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
+          <div class="text-xs text-orange-400 font-bold uppercase">High</div>
+          <div id="countHigh" class="text-2xl font-extrabold text-orange-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
+          <div class="text-xs text-yellow-400 font-bold uppercase">Medium</div>
+          <div id="countMedium" class="text-2xl font-extrabold text-yellow-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
+          <div class="text-xs text-blue-400 font-bold uppercase">Low</div>
+          <div id="countLow" class="text-2xl font-extrabold text-blue-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Findings List -->
+      <div class="space-y-4">
+        <h2 class="text-xl font-bold flex items-center justify-between">
+          <span>Detailed Findings & Suggestions</span>
+          <span id="totalFindingsCount" class="text-sm font-normal text-slate-400"></span>
+        </h2>
+        
+        <div id="findingsContainer" class="space-y-3">
+          <!-- Injected via JavaScript -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const form = document.getElementById('scanForm');
+    const repoInput = document.getElementById('repoUrl');
+    const scanBtn = document.getElementById('scanBtn');
+    const loadingBox = document.getElementById('loadingBox');
+    const errorBox = document.getElementById('errorBox');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultsSection = document.getElementById('resultsSection');
+    const findingsContainer = document.getElementById('findingsContainer');
+
+    // Quick repo fillers
+    document.querySelectorAll('.quick-repo').forEach(btn => {
+      btn.addEventListener('click', () => {
+        repoInput.value = btn.getAttribute('data-url');
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const repoUrl = repoInput.value.trim();
+      if (!repoUrl) return;
+
+      // Reset state
+      errorBox.classList.add('hidden');
+      resultsSection.classList.add('hidden');
+      loadingBox.classList.remove('hidden');
+      scanBtn.disabled = true;
+      scanBtn.classList.add('opacity-50');
+
+      try {
+        const response = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repoUrl })
+        });
+
+        const json = await response.json();
+
+        if (!response.ok || !json.success) {
+          throw new Error(json.error || 'Failed to scan repository.');
+        }
+
+        renderReport(json.data);
+      } catch (err) {
+        errorMessage.innerText = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        loadingBox.classList.add('hidden');
+        scanBtn.disabled = false;
+        scanBtn.classList.remove('opacity-50');
+      }
+    });
+
+    function renderReport(data) {
+      document.getElementById('resRepoUrl').innerText = data.repository;
+      document.getElementById('resTime').innerText = 'Scanned: ' + new Date(data.scannedAt).toLocaleString();
+      
+      const gradeEl = document.getElementById('resGrade');
+      gradeEl.innerText = data.grade;
+      gradeEl.className = 'text-5xl font-black grade-' + data.grade;
+
+      document.getElementById('countCritical').innerText = data.summary.critical;
+      document.getElementById('countHigh').innerText = data.summary.high;
+      document.getElementById('countMedium').innerText = data.summary.medium;
+      document.getElementById('countLow').innerText = data.summary.low;
+      document.getElementById('totalFindingsCount').innerText = `${data.summary.total} total issue(s)`;
+
+      findingsContainer.innerHTML = '';
+
+      const allFindings = [
+        ...data.findings.critical,
+        ...data.findings.high,
+        ...data.findings.medium,
+        ...data.findings.low
+      ];
+
+      if (allFindings.length === 0) {
+        findingsContainer.innerHTML = `
+          <div class="bg-emerald-950/30 border border-emerald-700/50 rounded-xl p-8 text-center text-emerald-300">
+            <div class="text-3xl mb-2">🎉</div>
+            <div class="font-bold text-lg">No Vulnerabilities Found!</div>
+            <div class="text-sm text-emerald-400 mt-1">This repository passed dependency audits and Semgrep rules cleanly.</div>
+          </div>
+        `;
+      } else {
+        allFindings.forEach(f => {
+          findingsContainer.appendChild(createFindingCard(f));
+        });
+      }
+
+      resultsSection.classList.remove('hidden');
+    }
+
+    function createFindingCard(finding) {
+      const card = document.createElement('div');
+      card.className = 'bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 space-y-3';
+
+      let sevClass = 'bg-slate-700 text-slate-300';
+      if (finding.severity === 'CRITICAL') sevClass = 'bg-red-500/20 text-red-300 border border-red-500/30';
+      else if (finding.severity === 'HIGH') sevClass = 'bg-orange-500/20 text-orange-300 border border-orange-500/30';
+      else if (finding.severity === 'MEDIUM') sevClass = 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30';
+      else if (finding.severity === 'LOW') sevClass = 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
+
+      const locationText = finding.line 
+        ? `${finding.file} : Line ${finding.line}`
+        : `${finding.file}`;
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold ${sevClass}">${finding.severity}</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-mono">${finding.tool}</span>
+            <span class="text-sm font-semibold text-slate-200">${finding.title}</span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded border border-slate-700/40">
+            📍 ${locationText}
+          </div>
+        </div>
+
+        <div class="text-sm text-slate-300">
+          ${finding.description}
+        </div>
+
+        <div class="bg-indigo-950/40 border border-indigo-800/40 rounded-lg p-3 text-xs text-indigo-200 flex items-start gap-2">
+          <span class="font-bold text-indigo-400">💡 Short Fix:</span>
+          <span>${finding.recommendation}</span>
+        </div>
+      `;
+
+      return card;
+    }
+  </script>
+</body>
+</html>
+
