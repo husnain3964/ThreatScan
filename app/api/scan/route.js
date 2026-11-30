@@ -10,6 +10,7 @@ const { runSemgrep } = require('../../../src/services/semgrepScanner');
 const { formatFinalReport } = require('../../../src/utils/reportFormatter');
 
 export async function POST(request) {
+  console.log('abc');
   const scanId = uuidv4();
   const tempDir = path.join(process.cwd(), 'temp');
   const repoPath = path.join(tempDir, scanId);

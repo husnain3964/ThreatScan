@@ -18,7 +18,7 @@ async function runSemgrep(repoPath) {
     
     // Semgrep exits with code 1 if findings exist, or 0 if clean
     try {
-      await execPromise(cmd, { timeout: 60000 });
+      await execPromise(cmd, { timeout: 120000 });
     } catch (execErr) {
       // If outputFile exists, execution produced valid results despite exit code
       if (!fs.existsSync(outputFile)) {

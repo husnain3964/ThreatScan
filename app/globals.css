@@ -5,104 +5,77 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Radar & Scanning Animations */
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.6;
-  }
-  70% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translateY(120vh);
-    opacity: 0;
-  }
-}
-
-@keyframes radarPulse {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.8;
-  }
-  50% {
-    opacity: 0.3;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
-@keyframes cyberBlink {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.8; }
-}
-
-.animate-scanline {
-  animation: scanline 7s ease-in-out infinite;
-}
-
-.animate-radar-pulse {
-  animation: radarPulse 4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-.animate-cyber-blink {
-  animation: cyberBlink 3s ease-in-out infinite;
-}
-
-/* Dark mode cybersecurity vibe */
-.dark-theme {
-  background-color: #060911;
-  color: #f1f5f9;
-}
-
-.dark-theme .bg-cyber-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
-}
-
-/* Light mode cybersecurity vibe */
+/* Luxury Light Mode - High-End Human-Crafted SaaS */
 .light-theme {
-  background-color: #f6f8fc;
+  background-color: #f8fafc;
   color: #0f172a;
 }
 
-.light-theme .bg-cyber-grid {
-  background-size: 40px 40px;
+.light-theme .luxury-mesh {
   background-image: 
-    linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(244, 63, 94, 0.03) 0px, transparent 50%);
 }
 
-/* Neon glows for threat detection */
-.glow-threat-red {
-  box-shadow: 0 0 60px -10px rgba(239, 68, 68, 0.3);
+.light-theme .luxury-card {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(226, 232, 240, 0.85);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-.glow-cyber-cyan {
-  box-shadow: 0 0 60px -10px rgba(6, 182, 212, 0.25);
+/* Luxury Dark Mode - Linear / Vercel style */
+.dark-theme {
+  background-color: #080c14;
+  color: #f8fafc;
 }
 
-.glow-indigo {
-  box-shadow: 0 0 60px -10px rgba(99, 102, 241, 0.25);
+.dark-theme .luxury-mesh {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(244, 63, 94, 0.05) 0px, transparent 50%);
 }
 
-/* Matrix scanning line overlay */
-.scan-laser {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(99, 102, 241, 0.08) 50%,
-    rgba(6, 182, 212, 0.3) 98%,
-    rgba(6, 182, 212, 0.9) 100%
-  );
+.dark-theme .luxury-card {
+  background-color: rgba(15, 23, 42, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+/* Real-Time Line Scanning Animations */
+@keyframes codeLaserSweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0.2;
+  }
+}
+
+@keyframes lineGlowPulse {
+  0%, 100% {
+    background-color: rgba(99, 102, 241, 0.08);
+    box-shadow: inset 0 0 12px rgba(99, 102, 241, 0.15);
+  }
+  50% {
+    background-color: rgba(99, 102, 241, 0.16);
+    box-shadow: inset 0 0 20px rgba(99, 102, 241, 0.3);
+  }
+}
+
+.animate-laser-sweep {
+  animation: codeLaserSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-line-glow {
+  animation: lineGlowPulse 1.2s ease-in-out infinite;
 }
